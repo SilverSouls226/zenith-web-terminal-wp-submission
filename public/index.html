@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zenith Terminal Playground — Futuristic Multi-View System</title>
+  <meta name="description" content="An immersive, futuristic multi-view terminal system. Matrix rain, data visualizer, control panel, profile, and a real file system — powered by ZENITH-CORE AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Orbitron:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ========== BOOT SCREEN ========== -->
+  <div id="boot-screen">
+    <div class="boot-logo">
+      <div class="boot-logo-icon">
+        <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="40,4 76,62 4,62" stroke="url(#grd)" stroke-width="3" fill="none"/>
+          <polygon points="40,18 65,58 15,58" stroke="url(#grd2)" stroke-width="1.5" fill="none" opacity="0.5"/>
+          <circle cx="40" cy="44" r="6" fill="url(#grd)" opacity="0.9"/>
+          <defs>
+            <linearGradient id="grd" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00f5ff"/>
+              <stop offset="100%" stop-color="#bf00ff"/>
+            </linearGradient>
+            <linearGradient id="grd2" x1="80" y1="0" x2="0" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff00aa"/>
+              <stop offset="100%" stop-color="#00f5ff"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="boot-title">ZENITH</div>
+      <div class="boot-subtitle">TERMINAL SYSTEM v7.4.2-OMEGA</div>
+    </div>
+    <div class="boot-sequence" id="boot-sequence">
+      <div class="boot-line" id="bl-1"></div>
+      <div class="boot-line" id="bl-2"></div>
+      <div class="boot-line" id="bl-3"></div>
+      <div class="boot-line" id="bl-4"></div>
+      <div class="boot-line" id="bl-5"></div>
+    </div>
+    <div class="boot-progress-wrap">
+      <div class="boot-progress-bar" id="boot-progress"></div>
+    </div>
+    <div class="boot-status" id="boot-status">INITIALIZING...</div>
+  </div>
+
+  <!-- ========== MAIN APP ========== -->
+  <div id="app" class="hidden">
+
+    <!-- ===== CANVAS + BACKGROUND ===== -->
+    <canvas id="particle-canvas"></canvas>
+    <div class="bg-grid"></div>
+    <div class="bg-floating-texts" id="bg-texts"></div>
+
+    <!-- ===== ANIMATED BLOBS ===== -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+
+    <!-- ===== CUSTOM CURSOR ===== -->
+    <div id="cursor-glow"></div>
+    <div id="cursor-dot"></div>
+
+    <!-- ===== HEADER ===== -->
+    <header id="main-header">
+      <div class="header-left">
+        <div class="header-logo">
+          <div class="logo-icon">Z</div>
+          <div class="logo-text">
+            <span class="logo-main">ZENITH</span>
+            <span class="logo-sub">TERMINAL PLAYGROUND</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-center">
+        <div class="header-status-bar">
+          <div class="status-dot active"></div>
+          <span class="status-text" id="header-status-text">SYSTEM ONLINE</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-time" id="header-time">--:--:--</div>
+        <div class="header-badge">SEC LVL: MAX</div>
+      </div>
+    </header>
+
+    <!-- ===== NAV TABS ===== -->
+    <nav class="tab-nav" id="tab-nav" role="navigation" aria-label="Main navigation">
+      <button class="tab-btn active" id="tab-dashboard"   data-view="dashboard"   aria-selected="true">
+        <span class="tab-icon">◈</span> DASHBOARD
+      </button>
+
+      <button class="tab-btn" id="tab-visualizer"  data-view="visualizer"  aria-selected="false">
+        <span class="tab-icon">◉</span> VISUALIZER
+      </button>
+      <button class="tab-btn" id="tab-control"     data-view="control"     aria-selected="false">
+        <span class="tab-icon">⚙</span> CONTROL
+      </button>
+      <button class="tab-btn" id="tab-profile"     data-view="profile"     aria-selected="false">
+        <span class="tab-icon">◎</span> PROFILE
+      </button>
+      <div class="tab-indicator" id="tab-indicator"></div>
+    </nav>
+
+    <!-- ============================================================
+         VIEW: DASHBOARD (existing layout)
+         ============================================================ -->
+    <div class="view-container active" id="view-dashboard">
+      <main class="main-layout" id="main-layout">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar-left" id="sidebar-left">
+
+          <!-- System Status Panel -->
+          <div class="panel float-anim" id="panel-system">
+            <div class="panel-header">
+              <span class="panel-dot"></span>
+              <span>SYSTEM STATUS</span>
+              <span class="panel-badge">LIVE</span>
+            </div>
+            <div class="panel-body">
+              <div class="metric-row">
+                <span class="metric-label">CPU CORE</span>
+                <span class="metric-value" id="cpu-val">--</span>
+              </div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar-inner cpu-bar" id="cpu-bar" style="width:0%"></div>
+              </div>
+              <div class="metric-sub" id="cpu-temp">TEMP: --°C | CORES: 16</div>
+
+              <div class="metric-row" style="margin-top:14px">
+                <span class="metric-label">RAM USAGE</span>
+                <span class="metric-value" id="ram-val">--</span>
+              </div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar-inner ram-bar" id="ram-bar" style="width:0%"></div>
+              </div>
+              <div class="metric-sub" id="ram-detail">USED: -- | FREE: --</div>
+
+              <div class="metric-row" style="margin-top:14px">
+                <span class="metric-label">PROCESSES</span>
+                <span class="metric-value neon-green" id="proc-val">--</span>
+              </div>
+              <div class="metric-row" style="margin-top:8px">
+                <span class="metric-label">FIREWALL</span>
+                <span class="metric-value neon-pink" id="fw-val">ACTIVE</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Network Panel -->
+          <div class="panel float-anim-2" id="panel-network">
+            <div class="panel-header">
+              <span class="panel-dot neon-green-dot"></span>
+              <span>NETWORK MONITOR</span>
+            </div>
+            <div class="panel-body">
+              <div class="net-graph-container">
+                <canvas id="net-graph" width="220" height="70"></canvas>
+              </div>
+              <div class="net-stats">
+                <div class="net-stat">
+                  <div class="net-stat-label">↓ DOWNLOAD</div>
+                  <div class="net-stat-value neon-cyan" id="dl-val">--- MB/s</div>
+                </div>
+                <div class="net-stat">
+                  <div class="net-stat-label">↑ UPLOAD</div>
+                  <div class="net-stat-value neon-pink" id="ul-val">--- MB/s</div>
+                </div>
+                <div class="net-stat">
+                  <div class="net-stat-label">LATENCY</div>
+                  <div class="net-stat-value neon-purple" id="lat-val">-- ms</div>
+                </div>
+                <div class="net-stat">
+                  <div class="net-stat-label">PACKETS</div>
+                  <div class="net-stat-value" id="pkt-val">----</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Security Panel -->
+          <div class="panel float-anim-3" id="panel-security">
+            <div class="panel-header">
+              <span class="panel-dot neon-pink-dot"></span>
+              <span>SECURITY SHIELD</span>
+            </div>
+            <div class="panel-body">
+              <div class="shield-ring-wrap">
+                <div class="shield-ring">
+                  <div class="shield-inner">
+                    <div class="shield-icon">🛡</div>
+                    <div class="shield-label">SECURE</div>
+                  </div>
+                </div>
+              </div>
+              <div class="encrypt-row">
+                <span>ENCRYPTION</span><span class="neon-cyan">AES-512</span>
+              </div>
+              <div class="encrypt-row">
+                <span>THREATS BLOCKED</span><span class="neon-pink" id="threats-val">--</span>
+              </div>
+              <div class="encrypt-row">
+                <span>SEC LEVEL</span><span class="neon-green">MAXIMUM</span>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+
+        <!-- TERMINAL CENTER -->
+        <section class="terminal-section" id="terminal-section">
+
+          <div class="quick-actions">
+            <button class="action-btn" id="btn-status"  data-cmd="status">⚡ STATUS</button>
+            <button class="action-btn" id="btn-scan"    data-cmd="scan">🔍 SCAN</button>
+            <button class="action-btn" id="btn-ls"      data-cmd="ls">📂 FILES</button>
+            <button class="action-btn" id="btn-play"    data-cmd="overdrive">🎮 OVERDRIVE</button>
+            <button class="action-btn" id="btn-help"    data-cmd="help">❔ HELP</button>
+            <button class="action-btn danger-btn" id="btn-glitch" data-cmd="glitch">⚠ GLITCH</button>
+          </div>
+
+          <div class="terminal-window" id="terminal-window">
+            <div class="terminal-titlebar">
+              <div class="terminal-controls">
+                <span class="tctrl tctrl-red"></span>
+                <span class="tctrl tctrl-yellow"></span>
+                <span class="tctrl tctrl-green"></span>
+              </div>
+              <div class="terminal-title-text">
+                <span class="tt-icon">◈</span>
+                ZENITH-SHELL &nbsp;/&nbsp; root@nexus ~ &nbsp;&nbsp; [ENCRYPTED]
+              </div>
+              <div class="terminal-indicators">
+                <span class="ti-dot active-pulse"></span>
+              </div>
+            </div>
+            <div class="terminal-body" id="terminal-body">
+              <!-- Output injected here -->
+            </div>
+            <div class="terminal-input-row">
+              <span class="prompt-prefix">root<span class="at">@</span>zenith<span class="tilde">~</span></span>
+              <span class="prompt-symbol">❯</span>
+              <input type="text" id="terminal-input" class="terminal-input"
+                     placeholder="type a command..." autocomplete="off" spellcheck="false" />
+              <span class="cursor-blink">▋</span>
+            </div>
+          </div>
+
+          <div class="message-ticker" id="message-ticker">
+            <div class="ticker-label">SYS MSG</div>
+            <div class="ticker-content" id="ticker-content">Connecting to ZENITH-CORE...</div>
+            <div class="ticker-badge" id="ticker-badge">INFO</div>
+          </div>
+        </section>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="sidebar-right" id="sidebar-right">
+
+          <div class="panel float-anim-2" id="panel-activity">
+            <div class="panel-header">
+              <span class="panel-dot neon-purple-dot"></span>
+              <span>ACTIVITY FEED</span>
+            </div>
+            <div class="panel-body">
+              <div class="activity-feed" id="activity-feed"></div>
+            </div>
+          </div>
+
+          <div class="stat-cards">
+            <div class="stat-card float-anim" id="sc-uptime">
+              <div class="sc-icon">⏱</div>
+              <div class="sc-content">
+                <div class="sc-label">UPTIME</div>
+                <div class="sc-value" id="uptime-val">--:--:--</div>
+              </div>
+            </div>
+            <div class="stat-card float-anim-3" id="sc-version">
+              <div class="sc-icon">🔷</div>
+              <div class="sc-content">
+                <div class="sc-label">VERSION</div>
+                <div class="sc-value neon-purple">7.4.2-Ω</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel float-anim-3" id="panel-history">
+            <div class="panel-header">
+              <span class="panel-dot neon-cyan-dot"></span>
+              <span>CMD HISTORY</span>
+            </div>
+            <div class="panel-body">
+              <div class="cmd-history" id="cmd-history">
+                <div class="history-empty">No commands yet</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel mode-panel float-anim" id="panel-mode">
+            <div class="panel-header">
+              <span class="panel-dot"></span>
+              <span>SYSTEM MODE</span>
+            </div>
+            <div class="panel-body mode-body">
+              <button class="mode-btn active" id="mode-normal" data-mode="normal">NORMAL</button>
+              <button class="mode-btn" id="mode-danger" data-mode="danger">DANGER</button>
+              <button class="mode-btn" id="mode-ghost"  data-mode="ghost">GHOST</button>
+            </div>
+          </div>
+
+        </aside>
+      </main>
+    </div><!-- /#view-dashboard -->
+
+
+
+    <!-- ============================================================
+         VIEW: VISUALIZER
+         ============================================================ -->
+    <div class="view-container" id="view-visualizer">
+      <div class="vis-layout">
+
+        <!-- Top stats row -->
+        <div class="vis-stats-row">
+          <div class="vis-stat-card">
+            <div class="vsc-label">CPU</div>
+            <div class="vsc-value neon-cyan" id="vis-cpu-val">--.-%</div>
+          </div>
+          <div class="vis-stat-card">
+            <div class="vsc-label">RAM</div>
+            <div class="vsc-value neon-purple" id="vis-ram-val">--.-%</div>
+          </div>
+          <div class="vis-stat-card">
+            <div class="vsc-label">NETWORK</div>
+            <div class="vsc-value neon-green" id="vis-net-val">--- MB/s</div>
+          </div>
+          <div class="vis-stat-card">
+            <div class="vsc-label">SECURITY</div>
+            <div class="vsc-value" style="color:#ff6600" id="vis-sec-val">--.-%</div>
+          </div>
+        </div>
+
+        <!-- Main charts grid -->
+        <div class="vis-charts-grid">
+
+          <!-- Line graph -->
+          <div class="vis-panel vis-line-panel">
+            <div class="vis-panel-header">
+              <span class="vis-panel-dot"></span>
+              SYSTEM TELEMETRY — REAL-TIME ANALYSIS
+              <div class="vis-legend">
+                <span class="vl-item" style="color:#00f5ff">● CPU</span>
+                <span class="vl-item" style="color:#bf00ff">● RAM</span>
+                <span class="vl-item" style="color:#00ff88">● NET</span>
+              </div>
+            </div>
+            <canvas id="vis-line-canvas" class="vis-canvas-fill"></canvas>
+          </div>
+
+          <!-- Radial chart -->
+          <div class="vis-panel vis-radial-panel">
+            <div class="vis-panel-header">
+              <span class="vis-panel-dot neon-purple-dot"></span>
+              CORE METRICS
+            </div>
+            <div class="vis-radial-wrap">
+              <canvas id="vis-radial-canvas" class="vis-radial-canvas"></canvas>
+              <div class="vis-radial-legend">
+                <div class="vrl-item" style="--c:#00f5ff">CPU LOAD</div>
+                <div class="vrl-item" style="--c:#bf00ff">RAM USAGE</div>
+                <div class="vrl-item" style="--c:#00ff88">NETWORK</div>
+                <div class="vrl-item" style="--c:#ff6600">SECURITY</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Node graph -->
+          <div class="vis-panel vis-node-panel">
+            <div class="vis-panel-header">
+              <span class="vis-panel-dot neon-green-dot"></span>
+              NETWORK NODE TOPOLOGY — LIVE MESH
+              <span class="vis-live-badge">LIVE</span>
+            </div>
+            <canvas id="vis-node-canvas" class="vis-canvas-fill"></canvas>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: CONTROL PANEL
+         ============================================================ -->
+    <div class="view-container" id="view-control">
+      <div class="control-bg-grid"></div>
+      <div class="control-header">
+        <h1 class="control-title">⚙ SYSTEM CONTROL CENTER</h1>
+        <p class="control-sub">Drag windows to rearrange. Click buttons to spawn panels.</p>
+        <div class="control-spawn-bar">
+          <button class="spawn-btn" data-spawn="fw-syscontrol">⚡ System Control</button>
+          <button class="spawn-btn" data-spawn="fw-logs">📋 Log Viewer</button>
+          <button class="spawn-btn" data-spawn="fw-network">🌐 Network Control</button>
+        </div>
+      </div>
+
+      <!-- FLOATING WINDOW: System Control -->
+      <div class="floating-window" id="fw-syscontrol" style="left:60px;top:160px">
+        <div class="fw-header">
+          <span class="fw-title">⚡ SYSTEM CONTROL</span>
+          <div class="fw-controls">
+            <button class="fw-minimize" title="Minimize">–</button>
+            <button class="fw-close" title="Close">✕</button>
+          </div>
+        </div>
+        <div class="fw-body">
+          <div class="fw-section">
+            <div class="fw-label">FAN SPEED</div>
+            <div class="fw-slider-row">
+              <input type="range" class="ctrl-slider" min="10" max="100" value="65" data-display="fan-display" data-unit="%">
+              <span class="ctrl-display" id="fan-display">65%</span>
+            </div>
+          </div>
+          <div class="fw-section">
+            <div class="fw-label">POWER LIMIT</div>
+            <div class="fw-slider-row">
+              <input type="range" class="ctrl-slider" min="50" max="200" value="125" data-display="pwr-display" data-unit="W">
+              <span class="ctrl-display" id="pwr-display">125W</span>
+            </div>
+          </div>
+          <div class="fw-section fw-toggles">
+            <button class="ctrl-toggle on" data-label="NEXUS AI">NEXUS AI: ON</button>
+            <button class="ctrl-toggle on" data-label="FIREWALL">FIREWALL: ON</button>
+            <button class="ctrl-toggle" data-label="OVERDRIVE">OVERDRIVE: OFF</button>
+            <button class="ctrl-toggle on" data-label="ENCRYPT">ENCRYPT: ON</button>
+          </div>
+          <div class="fw-section">
+            <div class="fw-stat-row"><span>CPU TEMP</span><span class="neon-cyan">47.3°C</span></div>
+            <div class="fw-stat-row"><span>POWER DRAW</span><span class="neon-green">124W</span></div>
+            <div class="fw-stat-row"><span>STATUS</span><span class="neon-pink">NOMINAL</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING WINDOW: Log Viewer -->
+      <div class="floating-window" id="fw-logs" style="left:420px;top:160px">
+        <div class="fw-header">
+          <span class="fw-title">📋 LIVE LOG STREAM</span>
+          <div class="fw-controls">
+            <button class="fw-minimize" title="Minimize">–</button>
+            <button class="fw-close" title="Close">✕</button>
+          </div>
+        </div>
+        <div class="fw-body">
+          <div class="ctrl-log-output" id="ctrl-log-output">
+            <div class="ctrl-log-line lvl-info">[BOOT] ZENITH-CORE initializing...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING WINDOW: Network Control -->
+      <div class="floating-window fw-hidden" id="fw-network" style="left:780px;top:160px">
+        <div class="fw-header">
+          <span class="fw-title">🌐 NETWORK CONTROL</span>
+          <div class="fw-controls">
+            <button class="fw-minimize" title="Minimize">–</button>
+            <button class="fw-close" title="Close">✕</button>
+          </div>
+        </div>
+        <div class="fw-body">
+          <div class="fw-section">
+            <div class="fw-label">BANDWIDTH CAP</div>
+            <div class="fw-slider-row">
+              <input type="range" class="ctrl-slider" min="1" max="1000" value="500" data-display="bw-display" data-unit=" Mbps">
+              <span class="ctrl-display" id="bw-display">500 Mbps</span>
+            </div>
+          </div>
+          <div class="fw-section fw-toggles">
+            <button class="ctrl-toggle on" data-label="VPN">VPN: ON</button>
+            <button class="ctrl-toggle on" data-label="TOR RELAY">TOR RELAY: ON</button>
+            <button class="ctrl-toggle" data-label="PACKET LOG">PACKET LOG: OFF</button>
+          </div>
+          <div class="fw-section">
+            <div class="fw-stat-row"><span>GATEWAY</span><span class="neon-cyan">10.0.0.1</span></div>
+            <div class="fw-stat-row"><span>PUBLIC IP</span><span class="neon-green">[MASKED]</span></div>
+            <div class="fw-stat-row"><span>DNS</span><span class="neon-purple">NEXUS-CORE</span></div>
+            <div class="fw-stat-row"><span>PING</span><span class="neon-pink">4ms</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /#view-control -->
+
+    <!-- ============================================================
+         VIEW: PROFILE
+         ============================================================ -->
+    <div class="view-container" id="view-profile">
+      <div class="profile-layout">
+
+        <!-- Left: Avatar + Identity -->
+        <div class="profile-left">
+          <div class="profile-avatar-wrap">
+            <div class="avatar-ring" id="avatar-ring"></div>
+            <div class="avatar-core">
+              <div class="avatar-glyph">⬡</div>
+            </div>
+          </div>
+          <div class="profile-identity">
+            <div class="profile-username">r00t_OMEGA</div>
+            <div class="profile-rank">Level 7 Operator</div>
+            <div class="profile-clearance">ALPHA-7 CLEARANCE — UNRESTRICTED</div>
+          </div>
+
+          <div class="profile-xp-section">
+            <div class="profile-xp-label">
+              <span>XP TO LEVEL 8</span>
+              <span class="neon-cyan">72%</span>
+            </div>
+            <div class="profile-xp-track">
+              <div class="profile-xp-fill" id="skill-bar-xp"></div>
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="profile-skills">
+            <div class="skill-item">
+              <div class="skill-header">
+                <span>TERMINAL MASTERY</span><span class="neon-cyan">88%</span>
+              </div>
+              <div class="skill-track"><div class="skill-fill" id="skill-bar-1" style="--skill-color:#00f5ff"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header">
+                <span>NETWORK CONTROL</span><span class="neon-purple">74%</span>
+              </div>
+              <div class="skill-track"><div class="skill-fill" id="skill-bar-2" style="--skill-color:#bf00ff"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header">
+                <span>SECURITY OPS</span><span class="neon-green">95%</span>
+              </div>
+              <div class="skill-track"><div class="skill-fill" id="skill-bar-3" style="--skill-color:#00ff88"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header">
+                <span>DATA SCIENCE</span><span style="color:#ff6600">61%</span>
+              </div>
+              <div class="skill-track"><div class="skill-fill" id="skill-bar-4" style="--skill-color:#ff6600"></div></div>
+            </div>
+          </div>
+
+          <!-- Live Stats -->
+          <div class="profile-stats-grid">
+            <div class="prof-stat-card">
+              <div class="psc-icon">💻</div>
+              <div class="psc-val" id="prof-stat-cmds">0</div>
+              <div class="psc-label">COMMANDS</div>
+            </div>
+            <div class="prof-stat-card">
+              <div class="psc-icon">🗃️</div>
+              <div class="psc-val" id="prof-stat-files">0</div>
+              <div class="psc-label">FILES</div>
+            </div>
+            <div class="prof-stat-card">
+              <div class="psc-icon">🛡️</div>
+              <div class="psc-val" id="prof-stat-intr">0</div>
+              <div class="psc-label">BLOCKED</div>
+            </div>
+            <div class="prof-stat-card">
+              <div class="psc-icon">⏱</div>
+              <div class="psc-val" id="prof-stat-uptime">00:00:00</div>
+              <div class="psc-label">UPTIME</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Achievements -->
+        <div class="profile-right">
+          <div class="profile-section-title">
+            <span class="vis-panel-dot neon-cyan-dot"></span>
+            ACHIEVEMENTS &amp; BADGES
+          </div>
+          <div class="achievement-grid" id="achievement-grid"></div>
+        </div>
+
+      </div>
+    </div><!-- /#view-profile -->
+
+    <!-- ===== FLOATING DECORATIVE ELEMENTS ===== -->
+    <div class="deco-ring deco-ring-1"></div>
+    <div class="deco-ring deco-ring-2"></div>
+    <div class="deco-line deco-line-1"></div>
+    <div class="deco-line deco-line-2"></div>
+
+    <!-- ===== PLAY ANIMATION OVERLAY ===== -->
+    <div class="play-overlay hidden" id="play-overlay">
+      <canvas id="play-canvas"></canvas>
+      <div class="play-text">ZENITH OVERDRIVE</div>
+    </div>
+
+    <!-- ===== GLITCH OVERLAY ===== -->
+    <div class="glitch-overlay hidden" id="glitch-overlay">
+      <div class="glitch-text" data-text="SYSTEM BREACH">SYSTEM BREACH</div>
+    </div>
+
+    <!-- ===== HACK OVERLAY ===== -->
+    <div class="hack-overlay hidden" id="hack-overlay">
+      <div class="hack-warnings">
+        <div class="hw-line">⚠ UNAUTHORIZED ACCESS DETECTED</div>
+        <div class="hw-line">⚠ FIREWALL BYPASS IN PROGRESS</div>
+        <div class="hw-line">⚠ ROOT PRIVILEGE ESCALATION</div>
+        <div class="hw-line">⚠ ENCRYPT KEYS COMPROMISED</div>
+      </div>
+    </div>
+
+    <!-- ===== NANO EDITOR OVERLAY ===== -->
+    <div class="nano-editor nano-hidden" id="nano-editor">
+      <div class="nano-titlebar">
+        <div class="nano-title-left">
+          <span class="nano-icon">nano</span>
+          <span class="nano-filename" id="nano-filename">untitled</span>
+        </div>
+        <div class="nano-title-right">
+          <span class="nano-line-count" id="nano-line-count">L:1 C:0</span>
+          <button class="nano-close" id="nano-close" title="Close (ESC)">✕</button>
+        </div>
+      </div>
+      <div class="nano-body">
+        <div class="nano-gutter" id="nano-gutter">1</div>
+        <textarea class="nano-textarea" id="nano-textarea" spellcheck="false" autocomplete="off"></textarea>
+      </div>
+      <div class="nano-statusbar">
+        <span class="nano-status" id="nano-status">Ctrl+S Save  │  Ctrl+X Exit  │  ESC Close</span>
+      </div>
+    </div>
+
+    <!-- ===== EVENT NOTIFICATIONS CONTAINER ===== -->
+    <div class="event-container" id="event-container"></div>
+
+  </div><!-- /#app -->
+
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nano.js"></script>
+
+  <script src="js/visualizer.js"></script>
+  <script src="js/control.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
